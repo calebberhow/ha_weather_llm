@@ -49,20 +49,21 @@ def _format_forecast_response(hass: HomeAssistant, entity_id: str, response: Jso
 class WeatherForecastSearchTool(llm.Tool):
     """Tool for searching weather forecasts."""
 
-    name = "search_weather_forecasts"
+    name = "get_weather_forecasts"
 
     description = (
-        "Search for weather forecasts based on location and date. "
+        "Retrieve weather forecasts based on location and date. "
         "Use this when the user asks about the weather. "
         "If the user asks for 'forecast today' or 'forecast tomorrow' or similar, use the 'datetime' field to compare dates to the current date. "
         "If the current date is needed, use assist__GetDateTime to get the current date and time in UTC. "
+        "Hourly forecasts will provide at least 48 hours of data without providing prior hours. Daily forecasts will provide at least 7 days of data, including the current day. "
     )
 
     parameters = vol.Schema(
         {
             vol.Required(
                 "forecast_type",
-                description="Type of the forecast to request. Must be either 'daily' or 'hourly'.",
+                description="Type of the forecast to request. Must be either 'daily' or 'hourly'. Hourly forecasts will provide at least 48 hours of data without providing prior hours. Daily forecasts will provide at least 6 days of data, including the current day. Ensure the forecast_type is appropriate to provide data for the day(s) requested.",
             ): str,
         }
     )
