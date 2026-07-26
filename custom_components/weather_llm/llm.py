@@ -34,7 +34,7 @@ def _format_forecast_response(hass: HomeAssistant, entity_id: str, response: Jso
 
         formatted_item = dict(item)
         if "datetime" in formatted_item:
-            formatted_item["datetime"] = local_dt.isoformat() if local_dt else timestamp_raw
+            formatted_item["datetime"] = local_dt.strftime("%Y-%m-%d %I:%M %p") if local_dt else timestamp_raw
             formatted_item["datetime_utc"] = timestamp_raw
 
         formatted_forecasts.append(formatted_item)
