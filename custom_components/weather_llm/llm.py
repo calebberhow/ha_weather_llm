@@ -54,7 +54,8 @@ class WeatherForecastSearchTool(llm.Tool):
     description = (
         "Search for weather forecasts based on location and date. "
         "Use this when the user asks about the weather. "
-        "Returns a short list of weather forecasts matching the search criteria."
+        "If the user asks for 'forecast today' or 'forecast tomorrow' or similar, use the 'datetime' field to compare dates to the current date. "
+        "If the current date is needed, use assist__GetDateTime to get the current date and time in UTC. "
     )
 
     parameters = vol.Schema(
