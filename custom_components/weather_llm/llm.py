@@ -5,9 +5,46 @@ import voluptuous as vol
 from homeassistant.const import CONF_ENTITY_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import llm
-from homeassistant.util.json import JsonObjectType
+from homeassistant.util import dt as dt_util
+from homeassistant.util.json import JsonArrayType, JsonObjectType
 
 DOMAIN = "weather_llm"
+
+
+def _format_forecast_response(hass: HomeAssistant, entity_id: str, response: JsonObjectType) -> JsonObjectType:
+    """Convert raw weather forecast payloads into LLM-friendly, timezone-aware data."""
+    forecast_payload = response.get(entity_id)
+    if not isinstance(forecast_payload, dict):
+        return response
+    forecasts = forecast_payload.get("forecast")
+    if not isinstance(forecasts, list) or not forecasts:
+        return response
+
+    timezone = dt_util.get_time_zone(hass.config.time_zone) or dt_util.DEFAULT_TIME_ZONE
+    local_tz_name = str(timezone) if timezone else "unknown"
+
+    formatted_forecasts: JsonArrayType = []
+    for item in forecasts:
+        if not isinstance(item, dict):
+            continue
+
+        timestamp_raw = item.get("datetime")
+        parsed_dt = dt_util.parse_datetime(timestamp_raw) if isinstance(timestamp_raw, str) else None
+        local_dt = dt_util.as_local(parsed_dt) if parsed_dt else None
+
+        formatted_item = dict(item)
+        if "datetime" in formatted_item:
+            formatted_item["datetime"] = local_dt.isoformat() if local_dt else timestamp_raw
+            formatted_item["datetime_utc"] = timestamp_raw
+
+        formatted_forecasts.append(formatted_item)
+
+    return {
+        "entity_id": entity_id,
+        "timezone": local_tz_name,
+        "forecast": formatted_forecasts,
+    }
+
 
 class WeatherForecastSearchTool(llm.Tool):
     """Tool for searching weather forecasts."""
@@ -68,7 +105,7 @@ class WeatherForecastSearchTool(llm.Tool):
         if response is None:
             return {"error": "Weather integration returned no response"}
 
-        return response
+        return _format_forecast_response(hass, entity_id, response)
 
 class WeatherLLMAPI(llm.API):
     """Expose Weather tools to Assist."""
