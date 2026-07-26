@@ -52,18 +52,16 @@ class WeatherForecastSearchTool(llm.Tool):
     name = "get_weather_forecasts"
 
     description = (
-        "Retrieve weather forecasts based on location and date. "
+        "Retrieve weather forecasts. "
         "Use this when the user asks about the weather. "
-        "If the user asks for 'forecast today' or 'forecast tomorrow' or similar, use the 'datetime' field to compare dates to the current date. "
-        "If the current date is needed, use assist__GetDateTime to get the current date and time in UTC. "
-        "Hourly forecasts will provide at least 48 hours of data without providing prior hours. Daily forecasts will provide at least 7 days of data, including the current day. "
+        "Always verify the current date before interpreting forecasts. Use assist__GetDateTime to get the current date and time in UTC. "
     )
 
     parameters = vol.Schema(
         {
             vol.Required(
                 "forecast_type",
-                description="Type of the forecast to request. Must be either 'daily' or 'hourly'. Hourly forecasts will provide at least 48 hours of data without providing prior hours. Daily forecasts will provide at least 6 days of data, including the current day. Ensure the forecast_type is appropriate to provide data for the day(s) requested.",
+                description="Type of the forecast to request. Must be either 'daily' or 'hourly'. se 'hourly' for today/tomorrow questions and 'daily' for multi-day questions.",
             ): str,
         }
     )
